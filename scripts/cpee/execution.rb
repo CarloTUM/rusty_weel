@@ -35,20 +35,33 @@ module CPEE
           ',' + self::_nl
         end #}}}
 
+        def self::_str(text) #{{{
+          '"' + text.gsub(/["\\\r]/, '"' => '\\"', '\\' => '\\\\', "\r" => '\\r') + '"'
+        end #}}}
+
+        def self::_raw(text) #{{{
+          hashes = '#' * [3, text.scan(/"(#+)/).map{ |h| h[0].length + 1 }.max.to_i].max
+          'r' + hashes + '"' + text + '"' + hashes
+        end #}}}
+
+        def self::_word(text) #{{{
+          text.gsub(/\W/, '')
+        end #}}}
+
         def self::f_call(node,indent) #{{{
           x = ''
           x << self::_indent(indent) + 'weel!().call(' + self::_nl
-          x << self::_indent(indent+1) + %Q["#{node.find('string(@id)')}"] + self::_nln
-          x << self::_indent(indent+1) + %Q["#{node.find('string(@endpoint)')}"] + self::_nln
+          x << self::_indent(indent+1) + self::_str(node.find('string(@id)')) + self::_nln
+          x << self::_indent(indent+1) + self::_str(node.find('string(@endpoint)')) + self::_nln
 
           # parameters
           x << self::_indent(indent+1) + 'HTTPParams {' + self::_nl
-          x << self::_indent(indent+2) + 'label: ' + %Q["#{node.find('string(d:parameters/d:label)')}"] + self::_nln
+          x << self::_indent(indent+2) + 'label: ' + self::_str(node.find('string(d:parameters/d:label)')) + self::_nln
 
           if node.find('string(d:parameters/d:method)') == ""
             x << self::_indent(indent+2) + 'method: ' + 'Method::GET' + self::_nln
           else
-            x << self::_indent(indent+2) + 'method: ' + 'Method::' + node.find('string(d:parameters/d:method)')[1..-1].upcase + self::_nln
+            x << self::_indent(indent+2) + 'method: ' + 'Method::' + self::_word(node.find('string(d:parameters/d:method)')[1..-1]).upcase + self::_nln
           end
 
           # arguments
@@ -83,9 +96,7 @@ module CPEE
                 x << self::_indent(indent+1) + 'None' + self::_nln
               else
                 x << self::_indent(indent+1) + 'code! {' + self::_nl
-                x << self::_indent(indent+1) + 'r###"' + self::_nl
-                x << self::_indent(indent+2) + n.text.gsub(/\n/, "\n#{self::_indent(indent+2)}") + self::_nl
-                x << self::_indent(indent+1) + '"###}' + self::_nln
+                x << self::_indent(indent+1) + self::_raw(self::_nl + self::_indent(indent+2) + n.text.gsub(/\n/, "\n#{self::_indent(indent+2)}") + self::_nl + self::_indent(indent+1)) + '}' + self::_nln
               end
             else
               x << self::_indent(indent+1) + 'None' + self::_nln
@@ -100,12 +111,7 @@ module CPEE
             # Leaf node
             content = "null"
             if node.children.length == 1 && node.text_only?
-              content = CPEE::ValueHelper::parse(node.text)
-              if content.is_a? String
-                content = 'r###"' + content.to_s + '"###'
-              else
-                content = 'r###"' + content.to_s + '"###'
-              end
+              content = self::_raw(CPEE::ValueHelper::parse(node.text).to_s)
             elsif node.children.empty? # Leaf node
               # Do nothing
             else # In this case the node itself has children
@@ -131,16 +137,14 @@ module CPEE
         def self::f_manipulate(node,indent) #{{{#
           x = ''
           x << self::_indent(indent) +   %Q[weel!().manipulate(] + self::_nl
-          x << self::_indent(indent+1) + %Q["#{(node.find('string(@id)'))}"] + self::_nln
+          x << self::_indent(indent+1) + self::_str(node.find('string(@id)')) + self::_nln
           if node.find('string(@label)') == ""
             x << self::_indent(indent+1) + "None" + self::_nln
           else
-            x << self::_indent(indent+1) + %Q[Some("#{(node.find('string(@label)'))}")] + self::_nln
+            x << self::_indent(indent+1) + 'Some(' + self::_str(node.find('string(@label)')) + ')' + self::_nln
           end
           x << self::_indent(indent+1) +  %Q[code! {] + self::_nl
-          x << self::_indent(indent+1) +  'r###"' + self::_nl
-          x << self::_indent(indent+2) +  node.find('string(d:code)') + self::_nl
-          x << self::_indent(indent+1) +  %Q["###}] + self::_nln
+          x << self::_indent(indent+1) +  self::_raw(self::_nl + self::_indent(indent+2) + node.find('string(d:code)') + self::_nl + self::_indent(indent+1)) + '}' + self::_nln
           x << self::_indent(indent) + ")?;" + self::_nl
           x
         end #}}}
@@ -153,7 +157,7 @@ module CPEE
           else
             x << "Some(#{node.find('string(@wait)').to_i}),"
           end
-          x << node.find('string(@cancel)').capitalize + ","
+          x << self::_word(node.find('string(@cancel)')).capitalize + ","
           x << 'ƛ!({' + self::_nl
           x
         end #}}}
@@ -166,20 +170,20 @@ module CPEE
 
         def self::f_loop(node,indent) #{{{
           x = ''
-          x << self::_indent(indent) + %Q[weel!().loop_exec(Weel::] + node.find('string(@mode)')
-          x << %Q[("#{node.find('string(@condition)')}"), ƛ!({]  + self::_nl
+          x << self::_indent(indent) + %Q[weel!().loop_exec(Weel::] + self::_word(node.find('string(@mode)'))
+          x << '(' + self::_str(node.find('string(@condition)')) + '), ƛ!({' + self::_nl
           x
         end #}}}
 
         def self::f_choose(node,indent) #{{{
           x = ''
-          x <<  self::_indent(indent) + %Q[weel!().choose(#{node.find('string(@mode)').capitalize}, ƛ!({] + self::_nl
+          x <<  self::_indent(indent) + %Q[weel!().choose(#{self::_word(node.find('string(@mode)')).capitalize}, ƛ!({] + self::_nl
           x
         end #}}}
 
         def self::f_alternative(node,indent) #{{{
           x = ''
-          x <<  self::_indent(indent) + %Q[weel!().alternative("#{node.find('string(@condition)')}", ƛ!({] + self::_nl
+          x <<  self::_indent(indent) + %Q[weel!().alternative(#{self::_str(node.find('string(@condition)'))}, ƛ!({] + self::_nl
           x
         end #}}}
 
@@ -191,23 +195,23 @@ module CPEE
 
         def self::f_critical(node, indent) #{{{
           x = ''
-          x << self::_indent(indent) + %Q[weel!().critical_do("#{node.find('string(@sid)')}", ƛ!({] + self::_nl
+          x << self::_indent(indent) + %Q[weel!().critical_do(#{self::_str(node.find('string(@sid)'))}, ƛ!({] + self::_nl
         end #}}}
 
 
         def self::f_stop(node, indent) #{{{
           x = ''
-          x << self::_indent(indent) + %Q[weel!().stop("#{node.find('string(@id)')}")?;] + self::_nl
+          x << self::_indent(indent) + %Q[weel!().stop(#{self::_str(node.find('string(@id)'))})?;] + self::_nl
         end #}}}
 
         def self::f_terminate(node, indent) #{{{
           x = ''
-          x << self_indent(indent) + "weel!().terminate()?;" + self::_nl
+          x << self::_indent(indent) + "weel!().terminate()?;" + self::_nl
         end #}}}
 
         def self::f_escape(node, indent) #{{{
           x = ''
-          x << self_indent(indent) + "weel!().escape()?;" + self::_nl
+          x << self::_indent(indent) + "weel!().escape()?;" + self::_nl
         end #}}}
 
         def self::rec(nodes,indent=0) #{{{

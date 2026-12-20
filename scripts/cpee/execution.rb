@@ -18,7 +18,7 @@ module CPEE
 
     module Rust
       BACKEND_INSTANCE = 'instance.rs'
-      BACKEND_OPTS     = File.expand_path(File.join(__dir__, '../../configs', 'opts.json'))
+      BACKEND_OPTS     = File.expand_path(File.join(__dir__, '../../backend', 'opts.json'))
       BACKEND_CONTEXT  = 'context.json'
       BACKEND_COMPILE  = File.expand_path(File.join(__dir__, 'compile'))
       BACKEND_RUN      = 'run'

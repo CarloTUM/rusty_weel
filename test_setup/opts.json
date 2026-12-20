@@ -8,8 +8,8 @@
   "executionhandlers": "/home/mangler/run/flow/executionhandlers",
   "executionhandler": "rust",
   "eval_language": "ruby",
-  "eval_backend_exec_full": "http://localhost:9302/exec-full",
-  "eval_backend_structurize": "http://localhost:9302/structurize",
+  "url_result_transformation": "http://localhost:9302/structurize",
+  "url_code": "http://localhost:9302/exec-full",
   "workers": 1,
   "global_executionhandlers": "/home/mangler/Projects/cpee/server/executionhandlers",
   "attributes": {

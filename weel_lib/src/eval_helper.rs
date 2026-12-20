@@ -34,7 +34,7 @@ pub fn test_condition(
     connection_wrapper: &ConnectionWrapper,
 ) -> Result<bool> {
     let mut client = Client::new(
-        &static_context.eval_backend_exec_full,
+        &static_context.url_code,
         http_helper::Method::PUT,
     )?;
     // Construct multipart request
@@ -270,7 +270,7 @@ pub fn evaluate_expression(
     println!("Evaluating expression: {expression}");
     // This url has to be the full path to the exec-full endpoint
     let mut client = Client::new(
-        &static_context.eval_backend_exec_full,
+        &static_context.url_code,
         http_helper::Method::PUT,
     )?;
     {

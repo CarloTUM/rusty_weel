@@ -123,7 +123,7 @@ impl Client {
     pub fn new(url: &str, method: Method) -> Result<Client> {
         let mut client = reqwest::blocking::Client::builder();
         client = client.timeout(Duration::from_secs(20));
-        let client = client.build().unwrap();
+        let client = client.build()?;
         let (base_url, parameters) = generate_base_url(url)?;
         let mut client = Client {
             method,
@@ -464,8 +464,6 @@ fn construct_multipart(
         match parameter {
             Parameter::SimpleParameter { name, value, .. } => {
                 // For now, in multipart, we do not url encode the names and values
-                let name = urlencoding::decode(&name).unwrap().into_owned();
-                let value = urlencoding::decode(&value).unwrap().into_owned();
                 // A simple parameter without a value will result in a part without a part body
                 let part = Part::text(value);
                 form = form.part(name, part);

@@ -21,7 +21,6 @@ redis = "0.28.0"
 
 # HTTP 
 http_helper ={ path = "../http_helper"}
-tempfile = "3.10.1"
 urlencoding = "2.1.3"
 
 # Parallelism

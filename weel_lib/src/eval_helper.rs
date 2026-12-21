@@ -2,7 +2,6 @@ use core::str;
 use std::{
     collections::HashMap,
     fmt::Display,
-    io::{Read, Seek},
     sync::Mutex,
     thread,
 };
@@ -108,12 +107,10 @@ pub fn test_condition(
                 }
                 Parameter::ComplexParameter {
                     name,
-                    mut content_handle,
+                    content,
                     ..
                 } => {
-                    let mut content = String::new();
-                    content_handle.read_to_string(&mut content)?;
-                    let content = content.replace("\"", "");
+                    let content = str::from_utf8(&content)?.replace("\"", "");
                     if content.len() == 0 {
                         return Err(Error::EvalError(EvalError::SyntaxError(
                             "Provided code is not an expression! Evaluation returned empty"
@@ -163,11 +160,11 @@ pub fn test_condition(
                 }
                 Parameter::ComplexParameter {
                     name,
-                    mut content_handle,
+                    content,
                     ..
                 } => {
                     p_name = name;
-                    content_handle.read_to_string(&mut p_content)?;
+                    p_content.push_str(str::from_utf8(&content)?);
                 }
             };
             match p_name.as_str() {
@@ -375,11 +372,10 @@ pub fn evaluate_expression(
             }
             Parameter::ComplexParameter {
                 name,
-                mut content_handle,
+                content,
                 ..
             } => {
-                let mut content = String::new();
-                content_handle.read_to_string(&mut content)?;
+                let content = str::from_utf8(&content)?.to_owned();
                 match name.as_str() {
                     "result" => {
                         if content.len() == 0 {
@@ -664,14 +660,11 @@ pub fn structurize_result(
             Ok(match content.pop().unwrap() {
                 Parameter::SimpleParameter { value, .. } => serde_json::from_str::<Value>(&value)?,
                 Parameter::ComplexParameter {
-                    mut content_handle,
+                    content,
                     name: _,
                     ..
                 } => {
-                    let mut content = String::new();
-                    content_handle.rewind()?;
-                    content_handle.read_to_string(&mut content)?;
-                    serde_json::from_str::<Value>(&content)?
+                    serde_json::from_str::<Value>(str::from_utf8(&content)?)?
                 }
             })
         }

@@ -592,8 +592,8 @@ mod test {
             executionhandlers: "".to_owned(),
             executionhandler: "".to_owned(),
             eval_language: "".to_owned(),
-            eval_backend_exec_full: "".to_owned(),
-            eval_backend_structurize: "".to_owned(),
+            url_code: "".to_owned(),
+            url_result_transformation: "".to_owned(),
             attributes,
             global_executionhandlers: "".to_owned(),
         }
@@ -612,8 +612,8 @@ mod test {
             executionhandlers: "".to_owned(),
             executionhandler: "".to_owned(),
             eval_language: "".to_owned(),
-            eval_backend_exec_full: "".to_owned(),
-            eval_backend_structurize: "".to_owned(),
+            url_code: "".to_owned(),
+            url_result_transformation: "".to_owned(),
             attributes: HashMap::new(),
             global_executionhandlers: "".to_owned(),
         }

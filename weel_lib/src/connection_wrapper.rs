@@ -864,7 +864,7 @@ impl ConnectionWrapper {
         let headers = uniformize_headers(&options);
         let weel = self.weel();
         let recv =
-            eval_helper::structurize_result(&weel.opts.eval_backend_structurize, &options, body)?;
+            eval_helper::structurize_result(&weel.opts.url_result_transformation, &options, body)?;
         let mut redis = weel.redis_notifications_client.lock()?;
         let content = self.construct_basic_content();
         {

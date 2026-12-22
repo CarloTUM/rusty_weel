@@ -62,8 +62,8 @@ pub struct Opts {
     pub executionhandlers: String,
     pub executionhandler: String,
     pub eval_language: String,
-    pub eval_backend_exec_full: String,
-    pub eval_backend_structurize: String,
+    pub url_code: String, // full path to the exec-full endpoint of the eval service
+    pub url_result_transformation: String,
     pub attributes: HashMap<String, String>
 }
 

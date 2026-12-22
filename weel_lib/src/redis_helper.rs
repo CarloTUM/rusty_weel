@@ -263,7 +263,7 @@ impl RedisHelper {
                 Ok(_) => Ok(()),
                 Err(err) => {
                     panic!("Encountered error: {:?}", err)
-                },
+                }
             }
         })
     }

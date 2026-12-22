@@ -664,7 +664,7 @@ impl ConnectionWrapper {
         if status < 200 || status >= 300 {
             response_headers.insert("cpee_salvage".to_owned(), "true".to_owned());
             let callback_res =
-                this.handle_callback(Some(status), CallbackType::Raw(&body), response_headers);
+                this.handle_callback(Some(status), CallbackType::Raw(body), response_headers);
             callback_res?
         } else {
             // Accept callback if header is set
@@ -675,7 +675,7 @@ impl ConnectionWrapper {
                     response_headers.insert("cpee_update".to_owned(), "true".to_owned());
                     let callback_res = this.handle_callback(
                         Some(status),
-                        CallbackType::Raw(&body),
+                        CallbackType::Raw(body),
                         response_headers,
                     );
                     callback_res?
@@ -721,7 +721,7 @@ impl ConnectionWrapper {
                 }
             } else {
                 let callback_res =
-                    this.handle_callback(Some(status), CallbackType::Raw(&body), response_headers);
+                    this.handle_callback(Some(status), CallbackType::Raw(body), response_headers);
                 callback_res?
             }
         }

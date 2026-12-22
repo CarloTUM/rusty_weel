@@ -170,18 +170,10 @@ impl Client {
                     }
                 }
             },
-            Parameter::ComplexParameter {
-                name,
-                mime_type,
-                content,
-            } => {
+            complex @ Parameter::ComplexParameter { .. } => {
                 // If we add a complex parameter, we no longer can send the request as form url encoded
                 self.form_url_encoded = false;
-                Parameter::ComplexParameter {
-                    name,
-                    mime_type,
-                    content,
-                }
+                complex
             }
         };
         self.parameters.push(parameter);
@@ -195,12 +187,12 @@ impl Client {
         &mut self,
         name: &str,
         mime_type: Mime,
-        data: &[u8],
+        data: impl Into<Bytes>,
     ) -> Result<()> {
         self.add_parameter(Parameter::ComplexParameter {
             name: name.to_owned(),
             mime_type,
-            content: Bytes::copy_from_slice(data),
+            content: data.into(),
         });
         Ok(())
     }
